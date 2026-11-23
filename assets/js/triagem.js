@@ -1,35 +1,32 @@
-"use strict";
+import { atualizar, cadastrar } from './api.js';
+import { aoEnviarFormulario, idDaPagina, iniciarTela } from './comum.js';
+import { atendimentoAtivo, carregarAtendimento, prepararFormularioClinico } from './etapa-clinica.js';
 
-// Salva os sinais vitais, as queixas e a classificação escolhida.
-// Mantém as variáveis deste arquivo separadas das outras telas.
-(function () {
-  // Funções compartilhadas utilizadas nesta tela.
-  const repositorio = VihvaTela.repositorio;
-  const idRegistro = VihvaTela.idRegistro;
-  const aoEnviarFormulario = VihvaTela.aoEnviarFormulario;
-  const iniciarTela = VihvaTela.iniciarTela;
-
-  function iniciarTriagem() {
-    const triagem = carregarEtapa('triagens');
-    if (!triagem) {
-      return;
-    }
-    aoEnviarFormulario(function (dados) {
-      const sinaisVitais = ['pressao_sistolica', 'pressao_diastolica', 'temperatura', 'batimentos_cardiacos'];
-      for (const campo of sinaisVitais) {
-        if (dados[campo] === '') {
-          dados[campo] = null;
-        } else {
-          dados[campo] = Number(dados[campo]);
-        }
-      }
-      repositorio.salvar('triagens', {
-        ...triagem,
-        ...dados
-      });
-      location.href = 'atendimento.html?id=' + idRegistro + '&origem=triagem';
-    });
+async function iniciarTriagem() {
+  const id = idDaPagina();
+  const dadosAtendimento = await carregarAtendimento(id);
+  const { atendimento, triagem } = dadosAtendimento;
+  const enderecoAtendimento = 'atendimento.html?id=' + id;
+  if (!atendimentoAtivo(atendimento)) {
+    location.replace(enderecoAtendimento);
+    return;
   }
 
-  iniciarTela(iniciarTriagem);
-})();
+  prepararFormularioClinico(dadosAtendimento, triagem, 'triagem');
+  aoEnviarFormulario(async dados => {
+    // O formulário lê textos. O Back espera números nos sinais vitais.
+    const sinaisVitais = ['pressao_sistolica', 'pressao_diastolica', 'temperatura', 'batimentos_cardiacos'];
+    for (const campo of sinaisVitais) {
+      dados[campo] = dados[campo] === '' ? null : Number(dados[campo]);
+    }
+
+    if (triagem) {
+      await atualizar('triagens', triagem.id_triagem, dados);
+    } else {
+      await cadastrar('triagens', { id_atendimento: id, ...dados });
+    }
+    location.href = enderecoAtendimento + '&origem=triagem';
+  });
+}
+
+iniciarTela(iniciarTriagem);

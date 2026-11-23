@@ -5,12 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Consulta - Vihva</title>
   <link rel="stylesheet" href="assets/css/style.css">
-  <script src="assets/js/prototipo/config.js" defer></script>
-  <script src="assets/js/prototipo/dados-demo.js" defer></script>
-  <script src="assets/js/prototipo/repositorio-demo.js" defer></script>
-  <script src="assets/js/comum.js" defer></script>
-  <script src="assets/js/etapa-clinica.js" defer></script>
-  <script src="assets/js/consulta.js" defer></script>
+  <script type="module" src="assets/js/consulta.js"></script>
 </head>
 <body class="pagina-sistema">
   <a class="pular" href="#conteudo">Ir para o conteúdo</a>
@@ -21,30 +16,27 @@
       <div class="links" id="menu">
         <a href="painel.html">Painel</a>
         <a href="pacientes.html">Pacientes</a>
-        <a href="atendimentos.html" class="active" aria-current="page">Histórico</a>
+        <a href="atendimentos.html">Histórico</a>
       </div>
     </div>
   </nav>
   <main id="conteudo" tabindex="-1">
     <div class="page">
       <p id="mensagem" class="alert" role="status" tabindex="-1" hidden></p>
-      <noscript>Ative o JavaScript para usar a demonstração do Vihva.</noscript>
+      <noscript>Ative o JavaScript para usar o Vihva.</noscript>
       <div class="page-head">
         <h1 id="titulo-pagina">Consulta</h1>
-        <div class="actions">
-          <a class="btn btn-receber-paciente" href="novo-atendimento.html"><span class="receber-icone" aria-hidden="true">+</span> Registrar atendimento</a>
-        </div>
       </div>
       <ol class="fluxo-paciente" aria-label="Etapas do atendimento">
         <li><span class="fluxo-numero">1</span><span class="etapa-nome">Cadastro do paciente</span><span class="etapa-curta" aria-hidden="true">Cadastro</span></li>
         <li><span class="fluxo-numero">2</span><span class="etapa-nome">Abertura do atendimento</span><span class="etapa-curta" aria-hidden="true">Abertura</span></li>
         <li><span class="fluxo-numero">3</span><span class="etapa-nome">Triagem</span><span class="etapa-curta" aria-hidden="true">Triagem</span></li>
         <li><span class="fluxo-numero">4</span><span class="etapa-nome">Consulta</span><span class="etapa-curta" aria-hidden="true">Consulta</span></li>
-        <li><span class="fluxo-numero">5</span><span class="etapa-nome">Encerrado</span><span class="etapa-curta" aria-hidden="true">Encerrado</span></li>
+        <li><span class="fluxo-numero">5</span><span class="etapa-nome">Confirmação</span><span class="etapa-curta" aria-hidden="true">Confirmar</span></li>
       </ol>
       <div class="contexto-etapa">
         <p class="contexto-paciente"></p>
-        <p class="muted">Confira o paciente e preencha os dados desta etapa. Ao salvar, o atendimento será encerrado e ficará no histórico.</p>
+        <p class="muted">Confira o paciente e preencha os dados desta etapa. Ao salvar, você poderá revisar a triagem e a consulta antes de finalizar o atendimento.</p>
       </div>
       <form id="form" class="form-etapa">
         <section class="card">
@@ -53,16 +45,13 @@
             <label for="observacoes">Anotações clínicas</label>
             <textarea id="observacoes" name="observacoes"></textarea>
           </div>
-        </section>
-        <section class="card">
-          <h2>Prescrição de medicamentos</h2>
           <div class="field">
-            <label for="medicamentos">Medicamentos prescritos</label>
-            <textarea id="medicamentos" name="medicamentos"></textarea>
+            <label for="medicamentos">Medicamentos</label>
+            <textarea id="medicamentos" name="medicamentos" maxlength="255"></textarea>
           </div>
         </section>
         <div class="actions acoes-etapa">
-          <button class="btn" type="submit">Salvar</button>
+          <button class="btn" type="submit" disabled>Salvar</button>
           <a class="btn btn-ghost btn-small" href="painel.html" id="cancelar">Cancelar</a>
         </div>
       </form>

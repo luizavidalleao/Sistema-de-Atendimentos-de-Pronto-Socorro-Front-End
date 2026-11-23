@@ -1,138 +1,125 @@
-"use strict";
+import { listar } from './api.js';
+import {
+  correspondeBusca, criarLink, formatarData, iniciarTela, parametros,
+  preencherOpcoesDePacientes, preencherTabela, protegerTextoHtml, selecionar
+} from './comum.js';
+import { atendimentoAtivo, criarEtiqueta } from './etapa-clinica.js';
 
-// Painel e Histórico compartilham as regras de filtragem e preenchimento da tabela.
-// Mantém as variáveis deste arquivo separadas das outras telas.
-(function () {
-  // Funções compartilhadas utilizadas nesta tela.
-  const selecionarElemento = VihvaTela.selecionarElemento;
-  const parametrosDaPagina = VihvaTela.parametrosDaPagina;
-  const listarRegistros = VihvaTela.listarRegistros;
-  const buscarPaciente = VihvaTela.buscarPaciente;
-  const atendimentoAtivo = VihvaTela.atendimentoAtivo;
-  const obterSituacao = VihvaTela.obterSituacao;
-  const adicionarOpcoes = VihvaTela.adicionarOpcoes;
-  const buscarTriagem = VihvaTela.buscarTriagem;
-  const protegerTextoHtml = VihvaTela.protegerTextoHtml;
-  const formatarData = VihvaTela.formatarData;
-  const criarEtiqueta = VihvaTela.criarEtiqueta;
-  const criarEtiquetaSituacao = VihvaTela.criarEtiquetaSituacao;
-  const cores = VihvaTela.cores;
-  const criarLink = VihvaTela.criarLink;
-  const preencherTabela = VihvaTela.preencherTabela;
-  const correspondeBusca = VihvaTela.correspondeBusca;
-  const iniciarTela = VihvaTela.iniciarTela;
+function compararPorChegada(primeiro, segundo) {
+  return Date.parse(primeiro.data_hora_chegada) - Date.parse(segundo.data_hora_chegada)
+    || primeiro.id_atendimento - segundo.id_atendimento;
+}
 
-  function iniciarListaAtendimentos(painel = false) {
-    const todos = listarRegistros('atendimentos');
-    let pacienteId;
-    if (parametrosDaPagina.has('paciente')) {
-      pacienteId = Number(parametrosDaPagina.get('paciente'));
-    } else {
-      pacienteId = null;
-    }
-    if (pacienteId !== null && (!Number.isInteger(pacienteId) || !buscarPaciente(pacienteId))) {
-      throw Error('Paciente não encontrado.');
-    }
-    let base;
-    if (painel) {
-      base = todos.filter(atendimentoAtivo);
-    } else {
-      base = todos;
-    } // A fila segue a chegada, sem calcular prioridade clínica.
-    base.sort(function (atendimento, outroAtendimento) {
-      if (painel) {
-        return Date.parse(atendimento.data_hora_chegada) - Date.parse(outroAtendimento.data_hora_chegada) || atendimento.id_atendimento - outroAtendimento.id_atendimento;
-      } else {
-        return Date.parse(outroAtendimento.data_hora_chegada) - Date.parse(atendimento.data_hora_chegada) || outroAtendimento.id_atendimento - atendimento.id_atendimento;
-      }
-    });
-    if (painel) {
-      selecionarElemento('#total-ativos').textContent = base.length;
-      selecionarElemento('#total-triagem').textContent = base.filter(function (atendimento) {
-        return obterSituacao(atendimento) === 'TRIAGEM_PENDENTE';
-      }).length;
-      selecionarElemento('#total-consulta').textContent = base.filter(function (atendimento) {
-        return obterSituacao(atendimento) === 'CONSULTA_PENDENTE';
-      }).length;
-    } else {
-      const campoPaciente = selecionarElemento('#paciente_historico');
-      adicionarOpcoes(campoPaciente, listarRegistros('pacientes').map(function (pacienteAtual) {
-        return [pacienteAtual.id_paciente, pacienteAtual.nome_completo];
-      }));
-      campoPaciente.value = pacienteId || '';
-    }
-    function atualizarLista() {
-      const selecionado = Number(selecionarElemento('#paciente_historico')?.value || 0);
-      // Cada filtro responde a uma pergunta separada.
-      const textoBuscado = selecionarElemento('#busca').value;
-      const statusSelecionado = selecionarElemento('#status').value;
-      const corSelecionada = selecionarElemento('#classificacao').value;
-      const itens = base.filter(function (atendimento) {
-        const pacienteAtual = buscarPaciente(atendimento.id_paciente);
-        const triagemAtual = buscarTriagem(atendimento.id_atendimento);
-        const classificacao = triagemAtual?.classificacao_manchester;
-        const pacienteCorresponde = !selecionado || atendimento.id_paciente === selecionado;
-        const textoCorresponde = correspondeBusca([pacienteAtual?.nome_completo, atendimento.id_atendimento], textoBuscado);
-        const statusCorresponde = !statusSelecionado || obterSituacao(atendimento) === statusSelecionado;
-        let corCorresponde = true;
-        if (corSelecionada === 'SEM') {
-          corCorresponde = !classificacao;
-        } else if (corSelecionada) {
-          corCorresponde = classificacao === corSelecionada;
-        }
-        return pacienteCorresponde && textoCorresponde && statusCorresponde && corCorresponde;
-      });
-      if (!painel) {
-        // O filtro por paciente acompanha o endereço, inclusive ao voltar do detalhe.
-        const url = new URL(location.href);
-        if (selecionado) {
-          url.searchParams.set('paciente', selecionado);
-        } else {
-          url.searchParams.delete('paciente');
-        }
-        history.replaceState(null, '', url);
-      }
-      selecionarElemento('#contagem').hidden = painel;
-      if (painel) {
-        selecionarElemento('#contagem').textContent = '';
-      } else {
-        selecionarElemento('#contagem').textContent = itens.length + ' atendimento(s) encontrado(s)';
-      }
-      const linhas = itens.map(function (atendimento) {
-        let caminho = 'atendimento.html?id=' + atendimento.id_atendimento;
-        if (!painel) {
-          caminho += '&origem=historico';
-        }
-        const comuns = ['#' + atendimento.id_atendimento, protegerTextoHtml(buscarPaciente(atendimento.id_paciente)?.nome_completo), formatarData(atendimento.data_hora_chegada)];
-        const registroTriagem = buscarTriagem(atendimento.id_atendimento);
-        const cor = registroTriagem?.classificacao_manchester;
-        let celulaTriagem;
-        if (cor && cores.includes(cor)) {
-          celulaTriagem = criarEtiqueta(cor);
-        } else {
-          let textoTriagem = 'Não registrada';
-          if (atendimentoAtivo(atendimento)) {
-            textoTriagem = 'Pendente';
-          }
-          celulaTriagem = '<div class="triagem-celula">' + '<span class="triagem-situacao triagem-pendente">' + textoTriagem + '</span>' + '<span class="triagem-sem-classificacao">Sem classificação</span></div>';
-        }
-        if (painel) {
-          return [...comuns, celulaTriagem, criarEtiquetaSituacao(atendimento), '<div class="acoes-atendimento">' + criarLink(caminho, 'Continuar') + criarLink(caminho + '&modo=visualizar', 'Visualizar', true) + '</div>'];
-        }
-        return [...comuns, formatarData(atendimento.data_hora_saida), celulaTriagem, criarEtiquetaSituacao(atendimento), criarLink(caminho, 'Ver atendimento')];
-      });
-      let mensagemVazia;
-      if (painel && !base.length) {
-        mensagemVazia = 'Nenhum atendimento ativo no momento. Consulte os registros encerrados no histórico.';
-      } else {
-        mensagemVazia = 'Nenhum registro encontrado para os filtros selecionados.';
-      }
-      preencherTabela(linhas, mensagemVazia);
-    }
-    selecionarElemento('#filtros').addEventListener('input', atualizarLista);
-    atualizarLista();
+function mostrarIndicadores(ativos, atendimentos) {
+  selecionar('#total-ativos').textContent = ativos.length;
+  const indicadores = {
+    TRIAGEM_PENDENTE: '#total-triagem',
+    CONSULTA_PENDENTE: '#total-consulta',
+    FINALIZADO: '#total-finalizados'
+  };
+  for (const [status, seletor] of Object.entries(indicadores)) {
+    selecionar(seletor).textContent = atendimentos.filter(atendimento => atendimento.status === status).length;
   }
-  iniciarTela(function () {
-    return iniciarListaAtendimentos(Boolean(selecionarElemento("#total-ativos")));
+}
+
+function mostrarTriagem(atendimento, cor) {
+  if (cor) return criarEtiqueta(cor);
+
+  const situacao = atendimentoAtivo(atendimento) ? 'Pendente' : 'Não registrada';
+  return `<div class="triagem-celula">
+    <span class="triagem-situacao triagem-pendente">${situacao}</span>
+    <span class="triagem-sem-classificacao">Sem classificação</span>
+  </div>`;
+}
+
+function montarLinha({ atendimento, nomePaciente, cor }, noPainel, filtroPaciente) {
+  const id = atendimento.id_atendimento;
+  const endereco = 'atendimento.html?id=' + id;
+  const identificacao = ['#' + id, protegerTextoHtml(nomePaciente), formatarData(atendimento.data_hora_chegada)];
+  const triagem = mostrarTriagem(atendimento, cor);
+  const status = criarEtiqueta(atendimento.status);
+
+  if (noPainel) {
+    const continuar = criarLink(endereco, 'Continuar');
+    const visualizar = criarLink(endereco + '&modo=visualizar', 'Visualizar', true);
+    return [...identificacao, triagem, status, `<div class="acoes-atendimento">${continuar}${visualizar}</div>`];
+  }
+
+  const parametrosHistorico = new URLSearchParams({ origem: 'historico' });
+  if (filtroPaciente) parametrosHistorico.set('paciente', filtroPaciente);
+  const ver = criarLink(endereco + '&' + parametrosHistorico, 'Ver atendimento');
+  return [...identificacao, formatarData(atendimento.data_hora_saida), triagem, status, ver];
+}
+
+function atualizarEnderecoDoHistorico(idPaciente) {
+  const url = new URL(location.href);
+  if (idPaciente) {
+    url.searchParams.set('paciente', idPaciente);
+  } else {
+    url.searchParams.delete('paciente');
+  }
+  history.replaceState(null, '', url);
+}
+
+async function iniciarListaAtendimentos() {
+  const [atendimentos, pacientes, triagens] = await Promise.all([
+    listar('atendimentos'),
+    listar('pacientes'),
+    listar('triagens')
+  ]);
+  const campoPaciente = selecionar('#paciente_historico');
+  const noPainel = Boolean(selecionar('.painel-layout'));
+
+  // A fila começa pelo primeiro a chegar. O histórico mostra os mais recentes primeiro.
+  const atendimentosDaLista = noPainel ? atendimentos.filter(atendimentoAtivo) : atendimentos;
+  atendimentosDaLista.sort(compararPorChegada);
+  if (noPainel) {
+    mostrarIndicadores(atendimentosDaLista, atendimentos);
+  } else {
+    const idPaciente = parametros.get('paciente');
+    if (idPaciente !== null && !pacientes.some(pessoa => pessoa.id_paciente === Number(idPaciente))) {
+      throw new Error('Paciente não encontrado.');
+    }
+    preencherOpcoesDePacientes(campoPaciente, pacientes);
+    campoPaciente.value = idPaciente === null ? '' : Number(idPaciente);
+    atendimentosDaLista.reverse();
+  }
+
+  // Junta o nome e a classificação aos atendimentos antes de aplicar os filtros.
+  const itens = atendimentosDaLista.map(atendimento => {
+    const paciente = pacientes.find(pessoa => pessoa.id_paciente === atendimento.id_paciente);
+    const triagem = triagens.find(registro => registro.id_atendimento === atendimento.id_atendimento);
+    return { atendimento, nomePaciente: paciente?.nome_completo, cor: triagem?.classificacao_manchester };
   });
-})();
+
+  function atualizarLista() {
+    const idPaciente = Number(campoPaciente?.value);
+    const busca = selecionar('#busca').value;
+    const status = selecionar('#status').value;
+    const classificacao = selecionar('#classificacao').value;
+
+    const encontrados = itens.filter(({ atendimento, nomePaciente, cor }) => {
+      const mesmoPaciente = !idPaciente || atendimento.id_paciente === idPaciente;
+      const textoEncontrado = correspondeBusca([nomePaciente, '#' + atendimento.id_atendimento], busca);
+      const mesmoStatus = !status || atendimento.status === status;
+      const mesmaCor = !classificacao || cor === classificacao || (classificacao === 'SEM' && !cor);
+      return mesmoPaciente && textoEncontrado && mesmoStatus && mesmaCor;
+    });
+
+    if (!noPainel) {
+      atualizarEnderecoDoHistorico(idPaciente);
+      selecionar('#contagem').textContent = encontrados.length + ' atendimento(s) encontrado(s)';
+    }
+
+    const mensagemVazia = noPainel && atendimentosDaLista.length === 0
+      ? 'Nenhum atendimento ativo no momento.'
+      : 'Nenhum registro encontrado para os filtros selecionados.';
+    const linhas = encontrados.map(item => montarLinha(item, noPainel, idPaciente));
+    preencherTabela(linhas, mensagemVazia);
+  }
+
+  selecionar('#filtros').addEventListener('input', atualizarLista);
+  atualizarLista();
+}
+
+iniciarTela(iniciarListaAtendimentos);

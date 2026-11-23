@@ -1,51 +1,73 @@
-"use strict";
+import { buscar, listar } from './api.js';
+import { preencherFormulario, selecionar } from './comum.js';
 
-// Carrega o atendimento e preenche os campos das duas etapas clínicas.
-// Mantém as variáveis deste arquivo separadas das outras telas.
-(function () {
-  // Funções compartilhadas utilizadas nesta tela.
-  const selecionarElemento = VihvaTela.selecionarElemento;
-  const idRegistro = VihvaTela.idRegistro;
-  const buscarRegistroDaPagina = VihvaTela.buscarRegistroDaPagina;
-  const atendimentoAtivo = VihvaTela.atendimentoAtivo;
-  const buscarTriagem = VihvaTela.buscarTriagem;
-  const listarRegistros = VihvaTela.listarRegistros;
-  const buscarPaciente = VihvaTela.buscarPaciente;
-  const marcarEtapas = VihvaTela.marcarEtapas;
+export const rotulos = {
+  TRIAGEM_PENDENTE: 'Triagem pendente',
+  CONSULTA_PENDENTE: 'Consulta pendente',
+  FINALIZADO: 'Finalizado',
+  CANCELADO: 'Cancelado',
+  VERMELHO: 'Vermelho',
+  LARANJA: 'Laranja',
+  AMARELO: 'Amarelo',
+  VERDE: 'Verde',
+  AZUL: 'Azul'
+};
 
-  function carregarEtapa(tipo) {
-    const atendimento = buscarRegistroDaPagina('atendimentos');
-    const consultaSemTriagem = tipo === 'consultas' && !buscarTriagem(idRegistro);
-    if (!atendimentoAtivo(atendimento) || consultaSemTriagem) {
-      location.replace('atendimento.html?id=' + idRegistro);
-      return null;
-    }
-    const pessoa = buscarPaciente(atendimento.id_paciente);
-    // Procura os dados já salvos. Se não houver, mantém um registro vazio.
-    let registroAtual = {
-      id_atendimento: idRegistro
-    };
-    for (const registroSalvo of listarRegistros(tipo)) {
-      if (registroSalvo.id_atendimento === idRegistro) {
-        registroAtual = registroSalvo;
-        break;
-      }
-    }
-    selecionarElemento('.contexto-paciente').textContent = pessoa.nome_completo + ' · Atendimento #' + idRegistro;
-    selecionarElemento('#cancelar').href = 'atendimento.html?id=' + idRegistro;
-    marcarEtapas(atendimento);
-    for (const campo of selecionarElemento('#form').querySelectorAll('[name]')) {
-      const valorSalvo = registroAtual[campo.name];
-      if (campo.type === 'radio') {
-        campo.checked = campo.value === valorSalvo;
-      } else if (valorSalvo === null || valorSalvo === undefined) {
-        campo.value = '';
-      } else {
-        campo.value = valorSalvo;
-      }
-    }
-    return registroAtual;
+export function atendimentoAtivo(atendimento) {
+  return atendimento.status === 'TRIAGEM_PENDENTE' || atendimento.status === 'CONSULTA_PENDENTE';
+}
+
+export function criarEtiqueta(valor) {
+  if (!Object.hasOwn(rotulos, valor)) return '<span class="badge badge-status">Sem triagem</span>';
+  const classificacoes = ['VERMELHO', 'LARANJA', 'AMARELO', 'VERDE', 'AZUL'];
+  const classe = classificacoes.includes(valor) ? valor.toLowerCase() : 'badge-status';
+  return `<span class="badge ${classe}">${rotulos[valor]}</span>`;
+}
+
+export async function carregarAtendimento(id) {
+  const [atendimento, pacientes, triagens, consultas] = await Promise.all([
+    buscar('atendimentos', id),
+    listar('pacientes'),
+    listar('triagens'),
+    listar('consultas')
+  ]);
+
+  const paciente = pacientes.find(pessoa => pessoa.id_paciente === atendimento.id_paciente);
+  const triagem = triagens.find(registro => registro.id_atendimento === id);
+  const consulta = consultas.find(registro => registro.id_atendimento === id);
+  return { atendimento, paciente, triagem, consulta };
+}
+
+const INDICE_ETAPAS = { triagem: 2, consulta: 3 };
+
+export function marcarEtapas({
+  atendimento, triagem, consulta, cadastro = true, destacar = true, etapaDoFormulario
+} = {}) {
+  const encerrado = Boolean(atendimento && !atendimentoAtivo(atendimento));
+  const concluidas = [cadastro, Boolean(atendimento), Boolean(triagem), Boolean(consulta), encerrado];
+  let indiceAtual = -1;
+  if (destacar && !encerrado) {
+    indiceAtual = etapaDoFormulario ? INDICE_ETAPAS[etapaDoFormulario] : concluidas.indexOf(false);
   }
 
-  window.carregarEtapa = carregarEtapa;
-})();
+  document.querySelectorAll('.fluxo-paciente li').forEach((etapa, indice) => {
+    const etapaAtual = indice === indiceAtual;
+    etapa.classList.toggle('concluida', concluidas[indice] && !etapaAtual);
+    etapa.classList.toggle('atual', etapaAtual);
+    if (etapaAtual) {
+      etapa.setAttribute('aria-current', 'step');
+    } else {
+      etapa.removeAttribute('aria-current');
+    }
+  });
+}
+
+export function prepararFormularioClinico(dados, registro, etapaDoFormulario) {
+  const { atendimento, paciente } = dados;
+  const id = atendimento.id_atendimento;
+  selecionar('.contexto-paciente').textContent = `${paciente.nome_completo} · Atendimento #${id}`;
+  selecionar('#cancelar').href = 'atendimento.html?id=' + id;
+  marcarEtapas({ ...dados, etapaDoFormulario });
+  preencherFormulario(registro || {});
+  selecionar('#form button[type="submit"]').disabled = false;
+}

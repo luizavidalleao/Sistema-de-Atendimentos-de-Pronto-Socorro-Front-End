@@ -5,11 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Novo atendimento - Vihva</title>
   <link rel="stylesheet" href="assets/css/style.css">
-  <script src="assets/js/prototipo/config.js" defer></script>
-  <script src="assets/js/prototipo/dados-demo.js" defer></script>
-  <script src="assets/js/prototipo/repositorio-demo.js" defer></script>
-  <script src="assets/js/comum.js" defer></script>
-  <script src="assets/js/novo-atendimento.js" defer></script>
+  <script type="module" src="assets/js/novo-atendimento.js"></script>
 </head>
 <body class="pagina-sistema">
   <a class="pular" href="#conteudo">Ir para o conteúdo</a>
@@ -27,25 +23,22 @@
   <main id="conteudo" tabindex="-1">
     <div class="page">
       <p id="mensagem" class="alert" role="status" tabindex="-1" hidden></p>
-      <noscript>Ative o JavaScript para usar a demonstração do Vihva.</noscript>
+      <noscript>Ative o JavaScript para usar o Vihva.</noscript>
       <div class="page-head">
         <h1 id="titulo-pagina">Novo atendimento</h1>
-        <div class="actions">
-          <a class="btn btn-receber-paciente" href="novo-atendimento.html"><span class="receber-icone" aria-hidden="true">+</span> Registrar atendimento</a>
-        </div>
       </div>
       <ol class="fluxo-paciente" aria-label="Etapas do atendimento">
         <li><span class="fluxo-numero">1</span><span class="etapa-nome">Cadastro do paciente</span><span class="etapa-curta" aria-hidden="true">Cadastro</span></li>
         <li><span class="fluxo-numero">2</span><span class="etapa-nome">Abertura do atendimento</span><span class="etapa-curta" aria-hidden="true">Abertura</span></li>
         <li><span class="fluxo-numero">3</span><span class="etapa-nome">Triagem</span><span class="etapa-curta" aria-hidden="true">Triagem</span></li>
         <li><span class="fluxo-numero">4</span><span class="etapa-nome">Consulta</span><span class="etapa-curta" aria-hidden="true">Consulta</span></li>
-        <li><span class="fluxo-numero">5</span><span class="etapa-nome">Encerrado</span><span class="etapa-curta" aria-hidden="true">Encerrado</span></li>
+        <li><span class="fluxo-numero">5</span><span class="etapa-nome">Confirmação</span><span class="etapa-curta" aria-hidden="true">Confirmar</span></li>
       </ol>
       <p class="descricao-pagina">Escolha um paciente existente ou faça um novo cadastro para registrar a chegada.</p>
       <div id="avisos-paciente">
       </div>
       <div class="abertura-opcoes">
-        <section class="card abertura-cartao" aria-labelledby="titulo-abertura">
+        <section class="card" aria-labelledby="titulo-abertura">
           <h2 id="titulo-abertura">Paciente já cadastrado</h2>
           <p class="muted abertura-orientacao">Escolha o paciente, confira os dados e registre a chegada.</p>
           <form id="form">

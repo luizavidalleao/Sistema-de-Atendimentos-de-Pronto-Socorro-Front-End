@@ -1,174 +1,185 @@
-"use strict";
+import { atualizar } from './api.js';
+import {
+  executarComAviso, formatarData, idDaPagina, iniciarTela,
+  navegarComAviso, parametros, selecionar
+} from './comum.js';
+import { atendimentoAtivo, carregarAtendimento, criarEtiqueta, marcarEtapas, rotulos } from './etapa-clinica.js';
 
-// Mostra o resumo ou a confirmação de uma etapa, de acordo com a origem do acesso.
-// Mantém as variáveis deste arquivo separadas das outras telas.
-(function () {
-  // Funções compartilhadas utilizadas nesta tela.
-  const selecionarElemento = VihvaTela.selecionarElemento;
-  const idRegistro = VihvaTela.idRegistro;
-  const parametrosDaPagina = VihvaTela.parametrosDaPagina;
-  const buscarRegistroDaPagina = VihvaTela.buscarRegistroDaPagina;
-  const buscarPaciente = VihvaTela.buscarPaciente;
-  const buscarTriagem = VihvaTela.buscarTriagem;
-  const buscarConsulta = VihvaTela.buscarConsulta;
-  const atendimentoAtivo = VihvaTela.atendimentoAtivo;
-  const marcarEtapas = VihvaTela.marcarEtapas;
-  const criarEtiquetaSituacao = VihvaTela.criarEtiquetaSituacao;
-  const nomes = VihvaTela.nomes;
-  const formatarData = VihvaTela.formatarData;
-  const criarEtiqueta = VihvaTela.criarEtiqueta;
-  const iniciarTela = VihvaTela.iniciarTela;
-  const repositorio = VihvaTela.repositorio;
-  const navegarComAviso = VihvaTela.navegarComAviso;
-  const executarComTratamentoDeErro = VihvaTela.executarComTratamentoDeErro;
+function preencherDados(seletor, registro) {
+  for (const elemento of selecionar(seletor).querySelectorAll('[data-campo]')) {
+    const campo = elemento.dataset.campo;
+    const valor = registro[campo];
+    if (campo === 'classificacao_manchester') {
+      elemento.innerHTML = criarEtiqueta(valor);
+    } else if (campo === 'data_nascimento') {
+      elemento.textContent = formatarData(valor);
+    } else {
+      elemento.textContent = valor ?? '—';
+    }
+  }
+}
 
-  function cancelarAtendimento() {
-    const dialogo = selecionarElemento('#confirmacao-cancelamento');
-    // Limpa a resposta anterior: Escape e Voltar nunca confirmam a operação.
+function mostrarResumo(paciente, triagem, consulta) {
+  preencherDados('#resumo-paciente', paciente);
+  if (triagem) {
+    selecionar('#triagem-vazia').hidden = true;
+    selecionar('#resumo-triagem').hidden = false;
+    preencherDados('#resumo-triagem', triagem);
+    selecionar('#queixas-triagem').textContent = triagem.queixas?.trim() || 'Nenhuma queixa registrada.';
+  }
+  if (consulta) {
+    selecionar('#consulta-vazia').hidden = true;
+    selecionar('.resumo-consulta').hidden = false;
+    selecionar('#observacoes-consulta').textContent = consulta.observacoes || 'Nenhum registro clínico informado.';
+    selecionar('#medicamentos-consulta').textContent = consulta.medicamentos || 'Nenhum medicamento registrado.';
+  }
+  selecionar('#resumo-atendimento').hidden = false;
+}
+
+function mostrarConfirmacao(paciente, id, triagemConcluida) {
+  selecionar('#titulo-pagina').textContent = triagemConcluida ? 'Triagem registrada' : 'Atendimento aberto';
+  selecionar('#abertura-concluida').textContent = `${paciente.nome_completo} · Atendimento #${id}`;
+  selecionar('#confirmacao-triagem').hidden = !triagemConcluida;
+  selecionar('#confirmacao-abertura').hidden = triagemConcluida;
+  selecionar('#confirmacao-etapa').hidden = false;
+
+  const botao = selecionar('#iniciar-etapa');
+  const etapa = triagemConcluida ? 'consulta' : 'triagem';
+  botao.textContent = 'Iniciar ' + etapa;
+  botao.href = etapa + '.html?id=' + id;
+}
+
+function mostrarProximaEtapa(id, temTriagem) {
+  const etapa = temTriagem ? 'consulta' : 'triagem';
+  selecionar('#titulo-proxima-etapa').textContent = 'Próxima etapa: ' + etapa;
+  selecionar('#descricao-proxima-etapa').textContent = temTriagem
+    ? 'A triagem já foi registrada. Continue com o registro da consulta.'
+    : 'A chegada já foi registrada. Preencha os dados da triagem para continuar.';
+
+  const botao = selecionar('#registrar-etapa');
+  botao.textContent = 'Registrar ' + etapa;
+  botao.href = etapa + '.html?id=' + id;
+  botao.hidden = false;
+  selecionar('#proxima-etapa').hidden = false;
+}
+
+function mostrarRevisao(id) {
+  selecionar('#titulo-proxima-etapa').textContent = 'Confirme os dados do atendimento';
+  selecionar('#descricao-proxima-etapa').textContent =
+    'Revise a triagem e a consulta abaixo. Você pode editá-las antes de finalizar.';
+  selecionar('#proxima-etapa').hidden = false;
+
+  const botao = selecionar('#finalizar-atendimento');
+  botao.hidden = false;
+  botao.addEventListener('click', async () => {
+    botao.disabled = true;
+    await executarComAviso(async () => {
+      await atualizar('atendimentos', id, { status: 'FINALIZADO' });
+      navegarComAviso('atendimento.html?id=' + id, 'Atendimento finalizado. O registro está disponível no histórico.');
+    });
+    botao.disabled = false;
+  });
+}
+
+function mostrarResumoSomenteLeitura(atendimento, ativo, visualizacao, retornoNoCartao) {
+  let titulo = 'Consulta do histórico';
+  if (visualizacao) {
+    titulo = 'Resumo do atendimento';
+  } else if (!ativo) {
+    titulo = 'Atendimento ' + rotulos[atendimento.status].toLowerCase();
+  }
+  selecionar('#titulo-proxima-etapa').textContent = titulo;
+  selecionar('#descricao-proxima-etapa').textContent = 'Visualização dos dados registrados neste atendimento.';
+  selecionar('#retorno-resumo').hidden = !retornoNoCartao;
+  selecionar('#proxima-etapa').hidden = false;
+}
+
+function prepararCancelamento(id) {
+  const botao = selecionar('#cancelar-atendimento');
+  const dialogo = selecionar('#confirmacao-cancelamento');
+  botao.hidden = false;
+  selecionar('#acoes-registros').hidden = false;
+
+  botao.addEventListener('click', () => {
+    // Fechar pelo Escape não deve reaproveitar uma confirmação anterior.
     dialogo.returnValue = '';
     dialogo.showModal();
-  }
+  });
 
-  function confirmarCancelamento() {
-    executarComTratamentoDeErro(function () {
-      // A mensagem de sucesso só aparece depois de gravar no navegador.
-      repositorio.cancelarAtendimento(idRegistro);
-      navegarComAviso('atendimento.html?id=' + idRegistro, 'Atendimento cancelado. O registro continua disponível no histórico.');
+  dialogo.addEventListener('close', async () => {
+    if (dialogo.returnValue !== 'confirmar') return;
+    botao.disabled = true;
+    await executarComAviso(async () => {
+      await atualizar('atendimentos', id, { status: 'CANCELADO' });
+      navegarComAviso('atendimento.html?id=' + id, 'Atendimento cancelado. O registro continua disponível no histórico.');
     });
+    botao.disabled = false;
+  });
+}
+
+async function iniciarDetalheAtendimento() {
+  const id = idDaPagina();
+  const dados = await carregarAtendimento(id);
+  const { atendimento, paciente, triagem, consulta } = dados;
+  const ativo = atendimentoAtivo(atendimento);
+  if (!ativo) {
+    const rotulo = atendimento.status === 'FINALIZADO' ? 'Finalizado' : 'Cancelado';
+    const ultimaEtapa = document.querySelector('.fluxo-paciente li:last-child');
+    ultimaEtapa.querySelector('.etapa-nome').textContent = rotulo;
+    ultimaEtapa.querySelector('.etapa-curta').textContent = rotulo;
+  }
+  const origem = parametros.get('origem');
+  const veioDoHistorico = origem === 'historico';
+  const visualizacao = parametros.get('modo') === 'visualizar';
+  const podeContinuar = ativo && !visualizacao && !veioDoHistorico;
+
+  const confirmouAbertura = podeContinuar && !triagem && origem === 'abertura';
+  const confirmouTriagem = podeContinuar && triagem && !consulta && origem === 'triagem';
+  const mostrarConfirmacaoDaEtapa = confirmouAbertura || confirmouTriagem;
+  marcarEtapas({ ...dados, destacar: podeContinuar && !mostrarConfirmacaoDaEtapa });
+  if (mostrarConfirmacaoDaEtapa) {
+    mostrarConfirmacao(paciente, id, confirmouTriagem);
+    return;
   }
 
-  function preencherDados(seletor, registro) {
-    for (const elemento of selecionarElemento(seletor).querySelectorAll('[data-campo]')) {
-      const chave = elemento.dataset.campo;
-      if (chave === 'classificacao_manchester') {
-        elemento.innerHTML = criarEtiqueta(registro[chave]);
-      } else if (chave === 'data_nascimento') {
-        elemento.textContent = formatarData(registro[chave]);
-      } else {
-        elemento.textContent = registro[chave] ?? '—';
-      }
+  selecionar('#titulo-pagina').textContent = paciente.nome_completo;
+  const identificacao = selecionar('.identificacao-atendimento');
+  identificacao.innerHTML = `Atendimento #${id} · ${criarEtiqueta(atendimento.status)}`;
+  identificacao.hidden = false;
+
+  const retornoNoCartao = (visualizacao || !ativo) && !veioDoHistorico;
+  const retorno = selecionar('#retorno-cabecalho');
+  retorno.hidden = retornoNoCartao || (podeContinuar && Boolean(consulta));
+  if (veioDoHistorico) {
+    retorno.textContent = 'Voltar ao histórico';
+    const filtroPaciente = Number(parametros.get('paciente'));
+    retorno.href = Number.isSafeInteger(filtroPaciente) && filtroPaciente > 0
+      ? 'atendimentos.html?paciente=' + filtroPaciente
+      : 'atendimentos.html';
+  }
+
+  if (podeContinuar) {
+    if (consulta) {
+      mostrarRevisao(id);
+    } else {
+      mostrarProximaEtapa(id, Boolean(triagem));
     }
-  }
-
-  function preencherResumo(pessoa, triagemAtual, consulta) {
-    preencherDados('#resumo-paciente', pessoa);
-    if (triagemAtual) {
-      selecionarElemento('#triagem-vazia').hidden = true;
-      selecionarElemento('#resumo-triagem').hidden = false;
-      preencherDados('#resumo-triagem', triagemAtual);
-      selecionarElemento('#queixas-triagem').textContent = triagemAtual.queixas?.trim() || 'Nenhuma queixa registrada.';
+    if (triagem) {
+      const editar = selecionar('#editar-triagem');
+      editar.href = 'triagem.html?id=' + id;
+      editar.hidden = false;
     }
     if (consulta) {
-      selecionarElemento('#consulta-vazia').hidden = true;
-      selecionarElemento('.resumo-consulta').hidden = false;
-      selecionarElemento('#observacoes-consulta').textContent = consulta.observacoes || 'Nenhum registro clínico informado.';
-      selecionarElemento('#medicamentos-consulta').textContent = consulta.medicamentos || 'Nenhuma prescrição de medicamentos registrada.';
+      const editar = selecionar('#editar-consulta');
+      editar.href = 'consulta.html?id=' + id;
+      editar.hidden = false;
     }
-    selecionarElemento('#resumo-atendimento').hidden = false;
-  }
-  // A confirmação fica entre as etapas; ainda não é o formulário seguinte.
-
-  function mostrarConfirmacao(pessoa, triagemConcluida) {
-    const botaoContinuar = selecionarElemento('#iniciar-etapa');
-    if (triagemConcluida) {
-      selecionarElemento('#titulo-pagina').textContent = 'Triagem registrada';
-      botaoContinuar.textContent = 'Iniciar consulta';
-      botaoContinuar.href = 'consulta.html?id=' + idRegistro;
-    } else {
-      selecionarElemento('#titulo-pagina').textContent = 'Atendimento aberto';
-      botaoContinuar.textContent = 'Iniciar triagem';
-      botaoContinuar.href = 'triagem.html?id=' + idRegistro;
-    }
-    selecionarElemento('#abertura-concluida').textContent = pessoa.nome_completo + ' · Atendimento #' + idRegistro;
-    selecionarElemento('#confirmacao-triagem').hidden = !triagemConcluida;
-    selecionarElemento('#confirmacao-abertura').hidden = triagemConcluida;
-    selecionarElemento('#confirmacao-etapa').hidden = false;
+    prepararCancelamento(id);
+  } else {
+    mostrarResumoSomenteLeitura(atendimento, ativo, visualizacao, retornoNoCartao);
   }
 
-  function mostrarProximaEtapa(prontoParaConsulta) {
-    const titulo = selecionarElemento('#titulo-proxima-etapa');
-    const descricao = selecionarElemento('#descricao-proxima-etapa');
-    const botaoRegistrar = selecionarElemento('#registrar-etapa');
-    if (prontoParaConsulta) {
-      titulo.textContent = 'Próxima etapa: consulta';
-      descricao.textContent = 'A triagem já foi registrada. Continue com o registro da consulta.';
-      botaoRegistrar.href = 'consulta.html?id=' + idRegistro;
-      botaoRegistrar.textContent = 'Registrar consulta';
-    } else {
-      titulo.textContent = 'Próxima etapa: triagem';
-      descricao.textContent = 'A chegada já foi registrada. Preencha os dados da triagem para continuar.';
-      botaoRegistrar.href = 'triagem.html?id=' + idRegistro;
-      botaoRegistrar.textContent = 'Registrar triagem';
-    }
-    botaoRegistrar.hidden = false;
-    selecionarElemento('#proxima-etapa').hidden = false;
-  }
+  mostrarResumo(paciente, triagem, consulta);
+}
 
-  function iniciarDetalheAtendimento() {
-    const atendimento = buscarRegistroDaPagina('atendimentos');
-    const pessoa = buscarPaciente(atendimento.id_paciente);
-    const triagemAtual = buscarTriagem(idRegistro);
-    const consulta = buscarConsulta(idRegistro);
-    const ativo = atendimentoAtivo(atendimento);
-    const visualizacao = parametrosDaPagina.get('modo') === 'visualizar';
-    const origem = parametrosDaPagina.get('origem');
-    const somenteLeitura = visualizacao || !ativo || origem === 'historico';
-    const aberturaConcluida = !somenteLeitura && !triagemAtual && origem === 'abertura';
-    const triagemConcluida = !somenteLeitura && triagemAtual && !consulta && origem === 'triagem';
-    const entreEtapas = Boolean(aberturaConcluida || triagemConcluida);
-    marcarEtapas(atendimento, true, entreEtapas || visualizacao);
-    if (entreEtapas) {
-      mostrarConfirmacao(pessoa, triagemConcluida);
-      return;
-    }
-    selecionarElemento('#titulo-pagina').textContent = pessoa.nome_completo;
-    const identificacao = selecionarElemento('.identificacao-atendimento');
-    identificacao.innerHTML = 'Atendimento #' + idRegistro + ' · ' + criarEtiquetaSituacao(atendimento);
-    identificacao.hidden = false;
-    const retornoNoCartao = (visualizacao || !ativo) && origem !== 'historico';
-    const retorno = selecionarElemento('#retorno-cabecalho');
-    retorno.hidden = retornoNoCartao;
-    if (origem === 'historico') {
-      retorno.textContent = 'Voltar ao histórico';
-      retorno.href = 'atendimentos.html?paciente=' + pessoa.id_paciente;
-    }
-    if (somenteLeitura) {
-      let titulo;
-      if (visualizacao) {
-        titulo = 'Resumo do atendimento';
-      } else {
-        if (ativo) {
-          titulo = 'Consulta do histórico';
-        } else {
-          titulo = 'Atendimento ' + nomes[atendimento.status].toLowerCase();
-        }
-      }
-      selecionarElemento('#titulo-proxima-etapa').textContent = titulo;
-      selecionarElemento('#descricao-proxima-etapa').textContent = 'Visualização dos dados registrados neste atendimento.';
-      selecionarElemento('#retorno-resumo').hidden = !retornoNoCartao;
-      selecionarElemento('#proxima-etapa').hidden = false;
-    } else {
-      if (!triagemAtual || !consulta) {
-        mostrarProximaEtapa(Boolean(triagemAtual));
-      }
-      if (triagemAtual) {
-        selecionarElemento('#editar-triagem').hidden = false;
-        selecionarElemento('#editar-triagem').href = 'triagem.html?id=' + idRegistro;
-        selecionarElemento('#acoes-registros').hidden = false;
-      }
-    }
-    if (ativo) {
-      const botaoCancelar = selecionarElemento('#cancelar-atendimento');
-      botaoCancelar.hidden = false;
-      botaoCancelar.addEventListener('click', cancelarAtendimento);
-      selecionarElemento('#acoes-registros').hidden = false;
-    }
-    preencherResumo(pessoa, triagemAtual, consulta);
-  }
-  selecionarElemento('#confirmacao-cancelamento').addEventListener('close', function (evento) {
-    if (evento.currentTarget.returnValue === 'confirmar') {
-      confirmarCancelamento();
-    }
-  });
-  iniciarTela(iniciarDetalheAtendimento);
-})();
+iniciarTela(iniciarDetalheAtendimento);

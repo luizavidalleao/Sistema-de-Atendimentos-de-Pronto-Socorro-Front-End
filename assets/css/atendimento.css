@@ -13,12 +13,9 @@
 .acoes-registros { margin-bottom:24px; }
 .acoes-paciente { display:flex; flex-direction:column; align-items:stretch; gap:8px; min-width:145px; }
 .paciente-selecionado h2 { margin:8px 0; }
-.paciente-selecionado { margin-bottom:18px; }
 .nota-campo { color:var(--gray); line-height:1.6; margin-top:18px; }
 .acoes-formulario { margin-bottom:24px; align-items:center; }
 @media(max-width:800px) {
- .fluxo-paciente { grid-template-columns:1fr; gap:8px; }
- .fluxo-paciente li { padding:9px 12px; }
  .proxima-etapa { flex-direction:column; align-items:stretch; }
  .proxima-etapa > .btn { width:100%; }
 }
@@ -28,7 +25,6 @@
 }
 
 /* Listagens de atendimento: alinhamento consistente sem comprimir etiquetas e ações. */
-.page { max-width: 1380px; padding-right: clamp(20px, 3vw, 44px); padding-left: clamp(20px, 3vw, 44px); }
 .tabela-atendimentos table { min-width: 1080px; }
 .tabela-atendimentos th, .tabela-atendimentos td { vertical-align: middle; text-align: center; padding: 16px; }
 .tabela-atendimentos th { white-space: nowrap; }
@@ -40,10 +36,8 @@
 .triagem-celula { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 54px; }
 .triagem-situacao { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; }
 .triagem-situacao::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.triagem-realizada { color: #1f7a4d; }
 .triagem-pendente { color: #64708a; }
 .triagem-sem-classificacao { color: var(--gray); font-size: .76rem; }
-@media(max-width:600px) { .page { padding-left: 5vw; padding-right: 5vw; } }
 
 /* A abertura é uma tarefa da recepção, com ações contidas no cartão correspondente. */
 .abertura-acoes { margin-top: 24px; margin-bottom: 0; padding-top: 20px; border-top: 1px solid var(--line); }
@@ -53,40 +47,10 @@
 #resumo-abertura:empty { display: none; }
 #resumo-abertura .paciente-selecionado { margin: 20px 0 0; padding: 16px; background: var(--bg); border-radius: 12px; }
 
-/* Gerenciamento recolhido: ações administrativas separadas do registro assistencial. */
-.gerenciamento-atendimento { padding: 0; }
-.gerenciamento-atendimento > summary { display: list-item; cursor: pointer; padding: 22px; list-style-position: inside; }
-.gerenciamento-atendimento > summary::marker { color: var(--gray); }
-.gerenciamento-atendimento > summary > span { display: inline-block; vertical-align: middle; margin-left: 8px; }
-.gerenciamento-atendimento summary strong { display: block; font-size: 1rem; }
-.gerenciamento-atendimento summary small { display: block; color: var(--gray); font-size: .85rem; font-weight: 400; margin-top: 5px; }
-.gerenciamento-atendimento > summary:focus-visible { outline: 3px solid #275c86; outline-offset: 3px; border-radius: 16px; }
-.gerenciamento-atendimento[open] > summary { border-bottom: 1px solid var(--line); }
-.gerenciamento-conteudo { padding: 22px; }
-.gerenciamento-status { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-.gerenciamento-explicacao { line-height: 1.6; margin-bottom: 20px; }
-.gerenciamento-acao { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 0; border-top: 1px solid var(--line); }
-.gerenciamento-acao h3 { font-size: .95rem; margin-bottom: 7px; }
-.gerenciamento-acao p { line-height: 1.6; }
-.gerenciamento-acao > .btn { flex-shrink: 0; white-space: nowrap; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; }
-.gerenciamento-nota { padding-top: 18px; border-top: 1px solid var(--line); line-height: 1.6; }
-@media(max-width:600px) {
-  .gerenciamento-acao { flex-direction: column; align-items: stretch; gap: 14px; }
-  .gerenciamento-atendimento summary small { max-width: 210px; line-height: 1.5; }
-}
-
-/* Ajustes de ritmo e agrupamento das ações de medicamentos e consulta. */
-.acoes-medicamento { margin-top: 22px; gap: 12px; }
-.acoes-medicamento .btn, .acoes-etapa .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
-.form-medicamento .field { margin-bottom: 0; }
+.acoes-etapa .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 .resumo-consulta .texto-registro { line-height: 1.7; margin-bottom: 22px; }
-.resumo-consulta .card-table { margin-bottom: 0; }
 .contexto-etapa { display: grid; gap: 10px; margin: 0 0 28px; line-height: 1.6; }
 .contexto-paciente { font-weight: 600; }
-.medicamentos-ajuda { line-height: 1.6; margin-bottom: 22px; }
-.adicionar-medicamento-acao { margin-top: 20px; }
-.linha-med { padding: 18px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 14px; }
-.linha-med > button { min-height: 44px; margin-bottom: 0; }
 .acoes-etapa { margin-top: 24px; gap: 14px; }
 /* Manchester: opções nativas acessíveis, com nome, cor e seleção visível. */
 .manchester { border: 0; min-width: 0; }
@@ -109,50 +73,21 @@
 @media(max-width:800px) { .manchester-opcoes { grid-template-columns: repeat(3, minmax(0,1fr)); } }
 @media(max-width:600px) {
  .manchester-opcoes { grid-template-columns: repeat(2, minmax(0,1fr)); }
- .acoes-medicamento, .acoes-etapa { flex-direction: column; align-items: stretch; }
+ .acoes-etapa { flex-direction: column; align-items: stretch; }
  .manchester-cartao { min-height: 132px; padding: 14px; }
 }
 
-/* Ação de recepção no cabeçalho das telas internas. */
-.page-head:has(.btn-receber-paciente) { align-items: center; }
+/* Botão para registrar um atendimento no Painel. */
+.page-head:has(.btn-registrar-atendimento) { align-items: center; }
 .page-head > .actions { align-items: center; }
-.btn-receber-paciente { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 58px; padding: 15px 28px; font-size: 1.05rem; box-shadow: 0 8px 22px rgba(251,101,106,.3); transition: background .15s, box-shadow .15s; }
-.receber-icone { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.2); font-size: 1.5rem; font-weight: 400; line-height: 1; }
-.btn-receber-paciente:hover { background: #e95059; border-color: #e95059; box-shadow: 0 10px 26px rgba(251,101,106,.36); }
-@media(max-width:600px) { .page-head:has(.btn-receber-paciente) .actions { width: 100%; } .btn-receber-paciente { width: 100%; } }
+.btn-registrar-atendimento { border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 9px 20px; font-size: 1.05rem; box-shadow: 0 8px 22px rgba(251,101,106,.3); transition: background .15s, box-shadow .15s; }
+.icone-registrar-atendimento { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.2); font-size: 1.5rem; font-weight: 400; line-height: 1; }
+.btn-registrar-atendimento:hover { box-shadow: 0 10px 26px rgba(251,101,106,.36); }
+@media(max-width:600px) { .page-head:has(.btn-registrar-atendimento) .actions { width: 100%; } .btn-registrar-atendimento { width: 100%; } }
 
 /* Descrição permanente da classificação; o rádio identifica a seleção. */
 .manchester-urgencia { min-height: 18px; font-size: .8rem; line-height: 1.4; color: var(--gray); font-weight: 400; }
 
-/* A ação de chegada acompanha a descrição, antes dos indicadores. */
-.painel-acoes-principais { display: flex; justify-content: flex-end; align-items: center; margin: 0 0 28px; }
-@media(max-width:600px) { .painel-acoes-principais .btn-receber-paciente { width: 100%; } }
-
-
-/* Cabeçalho do painel: textos e ação alinhados próximos aos indicadores. */
-.painel-cabecalho { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; padding-top: 0; margin-bottom: 28px; }
-.painel-cabecalho-textos { flex: 1; min-width: 0; }
-.painel-cabecalho .page-head { margin-bottom: 14px; }
-.painel-cabecalho .page-head > .actions:empty { display: none; }
-.painel-cabecalho .descricao-pagina { margin: 0; }
-.painel-cabecalho .painel-acoes-principais { margin: 0; flex-shrink: 0; }
-@media(max-width:800px) { .painel-cabecalho { flex-direction: column; align-items: stretch; padding-top: 0; gap: 22px; } .painel-cabecalho .painel-acoes-principais { width: 100%; } }
-
-/* A ação principal compartilha o centro da quarta coluna de indicadores. */
-@media(min-width:801px) {
- .painel-cabecalho { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: end; }
- .painel-cabecalho-textos { grid-column: 1 / 4; }
- .painel-cabecalho .painel-acoes-principais { grid-column: 4; justify-content: center; min-width: 0; }
- .painel-cabecalho .btn-receber-paciente { max-width: 100%; padding-left: 20px; padding-right: 20px; }
-}
-
-/* Ajuste fino da ação principal em relação ao título e subtítulo. */
-@media(min-width:801px) {
- .painel-cabecalho .painel-acoes-principais { transform: translateY(10px); }
-}
-
-/* Administração de usuários separada da navegação de atendimento. */
-.nav-usuarios.active { background: var(--blue-soft); border-color: #b6dafa; color: #275c86; }
 
 /* Colunas laterais iguais mantêm o menu centralizado na página. */
 @media(min-width:1001px) {
@@ -162,27 +97,17 @@
 }
 @media(min-width:601px) and (max-width:1000px) {
  .nav-sistema > .logo { order: 1; }
- .nav-sistema > .links { order: 3; flex-basis: 100%; justify-content: center; }
 }
-
-/* Reserva o espaço da rolagem para evitar saltos horizontais entre páginas. */
 
 /* Marca oficial compartilhada por todas as telas, sem alterar sua proporção. */
 .logo { flex-shrink: 0; line-height: 0; }
-.logo-imagem { display: block; width: 164px; height: 54px; object-fit: cover; object-position: center; }
-@media(max-width:600px) { .logo-imagem { width: 140px; height: 48px; } }
 
-.indicadores-fila { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media(max-width:600px) { .indicadores-fila { grid-template-columns: 1fr; } }
 
-/* Abas centralizadas e saída à direita. */
-.logo-imagem { width: 146px; height: 46px; object-fit: contain; }
 .nav-operacao { display: flex; align-items: center; justify-content: center; gap: 14px; min-width: 0; }
 @media(min-width:601px) and (max-width:1000px) {
   .nav-sistema > .nav-operacao { order: 3; flex-basis: 100%; justify-content: center; }
 }
 @media(max-width:600px) {
-  .logo-imagem { width: 122px; height: 38px; }
   .nav-sistema > .nav-operacao { order: 2; flex-basis: 100%; flex-wrap: wrap; gap: 10px; }
   .nav-operacao .menu-toggle { min-height: 42px; }
 }
@@ -214,10 +139,6 @@
 @media(max-width:640px) {
   .filtros-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; gap: 8px; }
   .filtros-fila > .field:first-child { grid-column: 1 / -1; }
-}
-
-@media(max-width:360px) {
-  .nav-sistema .logo-imagem { width: 96px; height: 32px; }
 }
 
 /* Listagens em cartões e etapas compactas para telas estreitas. */
@@ -262,6 +183,7 @@
   .etapa-curta { display: block; width: 100%; font-size: .68rem; line-height: 1.2; overflow-wrap: anywhere; }
 }
 @media (max-width: 600px) {
+
   .nav.nav-sistema { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   .nav-sistema > .logo { grid-area: 1 / 1; }
   .nav-sistema > .nav-operacao { display: contents; }
@@ -269,12 +191,8 @@
   .nav-sistema #menu { grid-area: 2 / 1 / 3 / -1; justify-content: center; min-width: 0; }
   .nav-sistema .menu-toggle { min-height: 44px; }
   .nav-sistema #menu a { min-height: 44px; display: inline-flex; align-items: center; padding-inline: 12px; }
-  .page { padding-block: 20px 28px; }
   .page-head { gap: 10px; margin-bottom: 16px; }
   .card:not(.card-table):not(.fila-painel), .proxima-etapa { padding: 16px; }
-  .indicadores-fila { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
-  .indicadores-fila > .card.stat { padding: 8px 6px; margin: 0; overflow-wrap: anywhere; }
-  .indicadores-fila .stat span { font-size: .72rem; display: block; }
   main input:not([type="radio"]):not([type="checkbox"]), main select, main textarea,
   .filtros-fila input, .filtros-fila select { font-size: 16px; min-height: 44px; min-width: 0; }
   main .form-etapa > .actions, .abertura-confirmada > .actions, .acoes-formulario-paciente { flex-wrap: wrap; gap: 8px; }
@@ -285,25 +203,32 @@
 }
 
 
-/* A ação das três listagens acompanha a linha do subtítulo. */
+/* Título e subtítulo das listagens, com espaço para a ação no Painel. */
 .page-head.cabecalho-listagem {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: 24px;
-  row-gap: 8px;
+  row-gap: 5px;
 }
-.cabecalho-listagem h1 { grid-column: 1 / -1; }
-.cabecalho-listagem .descricao-pagina { margin: 0; }
-.cabecalho-listagem > .actions { margin-inline-end: clamp(0px, 5vw - 32px, 64px); }
-.cabecalho-listagem .btn-receber-paciente {
-  min-height: 46px;
-  padding: 9px 18px;
+.cabecalho-listagem h1 { grid-column: 1; }
+.cabecalho-listagem .descricao-pagina { grid-column: 1; margin: 0; }
+
+.cabecalho-listagem .btn-registrar-atendimento {
+  min-height: 44px;
+  padding: 7px 16px;
   gap: 8px;
   font-size: .95rem;
   box-shadow: 0 5px 14px #fb656a3d;
 }
-.cabecalho-listagem .receber-icone { width: 22px; height: 22px; font-size: 1.15rem; }
+.cabecalho-listagem .icone-registrar-atendimento { width: 22px; height: 22px; font-size: 1.15rem; }
+@media (min-width: 761px) {
+  .cabecalho-listagem > .actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+  }
+}
 @media (max-width: 760px) {
-  .page-head.cabecalho-listagem { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
-  .cabecalho-listagem > .actions { margin-inline-end: 0; }
+  .page-head.cabecalho-listagem { grid-template-columns: minmax(0, 1fr); }
+  .cabecalho-listagem > .actions { margin-top: 4px; }
 }

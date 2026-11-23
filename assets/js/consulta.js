@@ -1,31 +1,28 @@
-"use strict";
+import { atualizar, cadastrar } from './api.js';
+import { aoEnviarFormulario, idDaPagina, iniciarTela, navegarComAviso } from './comum.js';
+import { atendimentoAtivo, carregarAtendimento, prepararFormularioClinico } from './etapa-clinica.js';
 
-// Salva a consulta e encaminha para o resumo do atendimento.
-// Mantém as variáveis deste arquivo separadas das outras telas.
-(function () {
-  // Funções compartilhadas utilizadas nesta tela.
-  const repositorio = VihvaTela.repositorio;
-  const selecionarElemento = VihvaTela.selecionarElemento;
-  const idRegistro = VihvaTela.idRegistro;
-  const aoEnviarFormulario = VihvaTela.aoEnviarFormulario;
-  const navegarComAviso = VihvaTela.navegarComAviso;
-  const iniciarTela = VihvaTela.iniciarTela;
-
-  function iniciarConsulta() {
-    const consulta = carregarEtapa('consultas');
-    if (!consulta) {
-      return;
-    }
-    selecionarElemento('#medicamentos').maxLength = repositorio.limiteMedicamentos;
-    aoEnviarFormulario(function (dados) {
-      repositorio.consulta({
-        ...consulta,
-        observacoes: dados.observacoes || null,
-        medicamentos: dados.medicamentos || null
-      });
-      navegarComAviso('atendimento.html?id=' + idRegistro, 'Consulta salva e atendimento encerrado.');
-    });
+async function iniciarConsulta() {
+  const id = idDaPagina();
+  const dadosAtendimento = await carregarAtendimento(id);
+  const { atendimento, triagem, consulta } = dadosAtendimento;
+  const enderecoAtendimento = 'atendimento.html?id=' + id;
+  if (!atendimentoAtivo(atendimento) || !triagem) {
+    location.replace(enderecoAtendimento);
+    return;
   }
 
-  iniciarTela(iniciarConsulta);
-})();
+  prepararFormularioClinico(dadosAtendimento, consulta, 'consulta');
+  aoEnviarFormulario(async dados => {
+    const observacoes = dados.observacoes || null;
+    const medicamentos = dados.medicamentos || null;
+    if (consulta) {
+      await atualizar('consultas', consulta.id_consulta, { observacoes, medicamentos });
+    } else {
+      await cadastrar('consultas', { id_atendimento: id, observacoes, medicamentos });
+    }
+    navegarComAviso(enderecoAtendimento, 'Consulta salva. Revise os dados antes de finalizar o atendimento.');
+  });
+}
+
+iniciarTela(iniciarConsulta);

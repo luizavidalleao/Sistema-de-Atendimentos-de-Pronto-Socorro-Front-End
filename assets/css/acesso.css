@@ -1,48 +1,72 @@
+/* Boas-vindas: alinhamento único e espaçamento consistente dentro do cartão. */
 .pagina-boas-vindas { background: #f3f6fd; }
 .boas-vindas {
   display: grid;
-  align-items: start;
+  align-items: center;
   min-height: 100svh;
-  padding: clamp(28px, 6.5vh, 72px) 0 clamp(88px, 15vh, 150px);
+  padding: 48px clamp(24px, 9vw, 180px) 96px;
   background: #f3f6fd url("../imagens/acesso-ilustracao.svg") right bottom / cover no-repeat;
 }
-.boas-vindas-conteudo { width: min(76%, 1340px); margin-inline: auto; }
+.boas-vindas-conteudo {
+  width: min(550px, 100%);
+  padding: 44px 48px 48px;
+  border-radius: 48px;
+  background: #fff;
+}
 .boas-vindas-logo {
   display: block;
-  width: clamp(150px, 14vw, 245px);
+  width: 220px;
   height: auto;
-  margin-inline-start: -8px;
+  margin-inline: auto;
 }
-.boas-vindas-texto { margin-top: clamp(36px, 10vh, 112px); }
+.boas-vindas-texto { margin-top: 36px; text-align: center; }
 .boas-vindas-texto h1 {
-  font-size: clamp(2.75rem, 5.35vw, 6rem);
-  line-height: .98;
-  letter-spacing: -.04em;
+  font-size: clamp(40px, 4.4vw, 60px);
+  line-height: 1.12;
+  letter-spacing: -.035em;
   color: #1e2e40;
 }
 .boas-vindas-texto p {
-  max-width: 33ch;
-  margin: clamp(18px, 3.4vh, 36px) 0 clamp(24px, 5vh, 52px);
-  font-size: clamp(1.13rem, 1.8vw, 2rem);
-  line-height: 1.35;
+  margin: 18px 0 32px;
+  font-size: 22px;
+  line-height: 1.5;
   color: #465b75;
 }
 .boas-vindas-texto .btn {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
+  margin-inline: auto;
   align-items: center;
   justify-content: center;
+  min-height: 54px;
+  min-width: 180px;
+  padding: 14px 28px;
+  font-size: 18px;
   line-height: 1.2;
-  min-height: clamp(52px, 8vh, 74px);
-  min-width: clamp(164px, 15vw, 250px);
-  font-size: clamp(1.1rem, 1.7vw, 1.85rem);
-  box-shadow: 0 14px 28px #fb656a35;
+  box-shadow: none;
+}
+@media (max-width: 1100px) and (min-width: 761px) {
+  .boas-vindas { padding-inline: 6%; }
+  .boas-vindas-conteudo { width: 56vw; padding: 36px; }
+  .boas-vindas-texto p { font-size: 19px; }
 }
 @media (max-width: 760px) {
   .boas-vindas {
-    padding-block: clamp(28px, 6vh, 64px) 58vw;
+    align-items: start;
+    padding: 32px 20px 58vw;
     background-size: auto 49vw;
   }
-  .boas-vindas-conteudo { width: 86%; }
-  .boas-vindas-texto { margin-top: clamp(34px, 8vh, 68px); }
-  .boas-vindas-texto h1 { font-size: clamp(2.15rem, 8vw, 4rem); }
+  .boas-vindas-conteudo {
+    width: 100%;
+    max-width: 540px;
+    margin-inline: auto;
+    padding: 32px 28px;
+    border-radius: 32px;
+  }
+  .boas-vindas-logo { width: 190px; }
+  .boas-vindas-texto { margin-top: 28px; }
+  .boas-vindas-texto h1 { font-size: clamp(28px, 7.5vw, 42px); }
+  .boas-vindas-texto p { font-size: 17px; margin: 16px 0 28px; }
+  .boas-vindas-texto p br { display: none; }
+  .boas-vindas-texto .btn { min-height: 52px; min-width: 168px; font-size: 17px; }
 }
