@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 804">
+  <path d="M0 0H210C125 20 82 107 0 121Z" fill="#fbe6ee"/>
+  <path d="M1125 0H1672V650C1520 570 1410 458 1304 351S1150 114 1125 0Z" fill="#e8effc"/>
+  <g fill="#dce7fa">
+    <path d="M1028 689C1004 628 998 553 1061 483C1075 558 1009 592 1028 689Z"/>
+    <path d="M1027 677C1004 630 940 643 909 581C956 569 1005 583 1027 677Z"/>
+    <path d="M1026 676C1033 609 1075 558 1135 569C1100 631 1068 635 1026 676Z"/>
+    <path d="M1550 543C1552 474 1562 434 1558 401C1532 323 1576 246 1648 232C1639 321 1588 368 1562 412L1556 543Z"/>
+    <path d="M1555 512C1547 467 1492 476 1471 407C1526 394 1550 440 1555 512Z"/>
+    <path d="M1554 539C1564 450 1602 392 1670 389C1642 471 1604 485 1554 539Z"/>
+  </g>
+  <mask id="caule-atras-da-petala" maskUnits="userSpaceOnUse" x="0" y="0" width="1672" height="804">
+    <rect width="1672" height="804" fill="white"/>
+    <ellipse cy="68" rx="65" ry="92" transform="translate(1362 271) rotate(14)" fill="black"/>
+  </mask>
+  <path d="M1225 745C1242 615 1327 520 1382 393" fill="none" stroke="#ed9eb2" stroke-width="7" stroke-linecap="round" mask="url(#caule-atras-da-petala)"/>
+  <path d="M1270 603C1276 524 1145 560 1122 390C1233 407 1289 474 1270 603Z" fill="#f5b2c5"/>
+  <path d="M1270 603C1312 518 1376 464 1462 478C1428 521 1418 547 1357 559C1311 566 1285 579 1270 603Z" fill="#fac5d2"/>
+  <g transform="translate(1362 271) rotate(14)" stroke="#fff5f8" stroke-width="1.5" stroke-opacity=".65">
+    <ellipse cy="-68" rx="65" ry="92" fill="#fff1f6" fill-opacity=".88"/>
+    <ellipse cx="-76" rx="94" ry="62" fill="#fff0f5" fill-opacity=".84"/>
+    <ellipse cx="76" rx="94" ry="62" fill="#fac9d8" fill-opacity=".76"/>
+    <ellipse cy="68" rx="65" ry="92" fill="#f8bbce" fill-opacity=".72"/>
+  </g>
+  <path d="M0 691C205 790 310 791 486 713S795 566 994 637C1179 704 1234 744 1432 694S1637 649 1672 648V804H0Z" fill="#f6e6f0"/>
+  <path d="M0 691C181 771 270 784 409 750C628 696 750 608 926 651S1112 732 1260 650S1503 505 1672 512V804H0Z" fill="#d6e3f8"/>
+  <path d="M507 804C674 728 761 648 922 654C1072 659 1152 744 1282 665S1534 507 1672 512V804Z" fill="#cbdaf3"/>
+  <path d="M623 804C734 712 836 676 988 697S1216 759 1345 692S1574 579 1672 573V804Z" fill="#f7cedd"/>
+  <path d="M849 804C1002 692 1096 726 1225 732S1483 654 1672 647V804Z" fill="#fbe2eb"/>
+</svg>

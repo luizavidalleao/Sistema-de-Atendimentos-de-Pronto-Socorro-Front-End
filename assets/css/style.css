@@ -1,0 +1,6 @@
+/* Entrada única de estilos do Vihva. A ordem das folhas define as prioridades. */
+@import url("base.css");
+@import url("atendimento.css");
+@import url("componentes.css");
+@import url("acesso.css");
+@import url("sistema.css");

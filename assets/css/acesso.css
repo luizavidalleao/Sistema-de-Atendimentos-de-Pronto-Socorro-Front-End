@@ -1,0 +1,72 @@
+/* Boas-vindas: alinhamento único e espaçamento consistente dentro do cartão. */
+.pagina-boas-vindas { background: #f3f6fd; }
+.boas-vindas {
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding: 48px clamp(24px, 9vw, 180px) 96px;
+  background: #f3f6fd url("../imagens/acesso-ilustracao.svg") right bottom / cover no-repeat;
+}
+.boas-vindas-conteudo {
+  width: min(550px, 100%);
+  padding: 44px 48px 48px;
+  border-radius: 48px;
+  background: #fff;
+}
+.boas-vindas-logo {
+  display: block;
+  width: 220px;
+  height: auto;
+  margin-inline: auto;
+}
+.boas-vindas-texto { margin-top: 36px; text-align: center; }
+.boas-vindas-texto h1 {
+  font-size: clamp(40px, 4.4vw, 60px);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  color: #1e2e40;
+}
+.boas-vindas-texto p {
+  margin: 18px 0 32px;
+  font-size: 22px;
+  line-height: 1.5;
+  color: #465b75;
+}
+.boas-vindas-texto .btn {
+  display: flex;
+  width: fit-content;
+  margin-inline: auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  min-width: 180px;
+  padding: 14px 28px;
+  font-size: 18px;
+  line-height: 1.2;
+  box-shadow: none;
+}
+@media (max-width: 1100px) and (min-width: 761px) {
+  .boas-vindas { padding-inline: 6%; }
+  .boas-vindas-conteudo { width: 56vw; padding: 36px; }
+  .boas-vindas-texto p { font-size: 19px; }
+}
+@media (max-width: 760px) {
+  .boas-vindas {
+    align-items: start;
+    padding: 32px 20px 58vw;
+    background-size: auto 49vw;
+  }
+  .boas-vindas-conteudo {
+    width: 100%;
+    max-width: 540px;
+    margin-inline: auto;
+    padding: 32px 28px;
+    border-radius: 32px;
+  }
+  .boas-vindas-logo { width: 190px; }
+  .boas-vindas-texto { margin-top: 28px; }
+  .boas-vindas-texto h1 { font-size: clamp(28px, 7.5vw, 42px); }
+  .boas-vindas-texto p { font-size: 17px; margin: 16px 0 28px; }
+  .boas-vindas-texto p br { display: none; }
+  .boas-vindas-texto .btn { min-height: 52px; min-width: 168px; font-size: 17px; }
+}

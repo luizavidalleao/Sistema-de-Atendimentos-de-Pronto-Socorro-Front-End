@@ -1,0 +1,107 @@
+.painel-layout {
+  display: grid;
+  grid-template-areas: "cabecalho" "resumo" "fila";
+  gap: 18px;
+}
+.painel-layout > .page-head {
+  grid-area: cabecalho;
+  margin-bottom: 0;
+}
+.painel-layout > .fila-painel { grid-area: fila; margin-bottom: 0; }
+
+.painel-layout > .resumo-painel {
+  grid-area: resumo;
+  min-width: 0;
+  margin-bottom: 0;
+  padding: 18px;
+}
+.painel-layout .resumo-painel h2 { margin-bottom: 12px; text-align: center; color: #405976; font-weight: 600; }
+.indicadores-painel {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+.indicadores-painel > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  min-width: 0;
+  padding: 12px 10px;
+  position: relative;
+}
+.indicadores-painel::before,
+.indicadores-painel > div + div::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  width: min(184px, 92%);
+  margin-inline: auto;
+  border-top: 1px solid #dce5ef;
+}
+.indicadores-painel::before { top: 50%; }
+.indicadores-painel > div + div::before { display: none; }
+.indicadores-painel dt {
+  color: #465a77;
+  font-size: .85rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.indicadores-painel dd {
+  margin: 0;
+  color: #405976;
+  font-size: 1.55rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+@media (min-width: 1101px) {
+  main:has(> .page > .painel-layout) { display: flex; }
+  .page:has(> .painel-layout) {
+    display: flex;
+    flex-direction: column;
+  }
+  .painel-layout {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) clamp(210px, 19vw, 260px);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "cabecalho resumo"
+      "fila      resumo";
+    column-gap: clamp(20px, 3vw, 42px);
+    row-gap: 12px;
+  }
+  .painel-layout > .resumo-painel {
+    display: flex;
+    flex-direction: column;
+    padding: 22px;
+  }
+  .painel-layout > .fila-painel { min-height: 300px; }
+  .indicadores-painel {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(4, minmax(min-content, 1fr));
+    gap: 10px;
+  }
+  .indicadores-painel::before { display: none; }
+  .indicadores-painel > div + div::before {
+    display: block;
+    top: -5px;
+  }
+  .indicadores-painel dd { font-size: 1.75rem; }
+
+  .painel-layout .tabela-atendimentos table { min-width: 0; }
+  .painel-layout .tabela-atendimentos :is(th, td) { padding: 12px 8px; }
+  .painel-layout .tabela-atendimentos :is(th, td):nth-child(2) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .painel-layout .tabela-atendimentos .btn { padding-inline: 11px; }
+}
+

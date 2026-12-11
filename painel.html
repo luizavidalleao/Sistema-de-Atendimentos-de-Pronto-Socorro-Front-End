@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel - Vihva</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/painel.css">
+  <script type="module" src="assets/js/lista-atendimentos.js"></script>
+</head>
+<body class="pagina-sistema">
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+  <nav class="nav nav-sistema" aria-label="Navegação principal">
+    <a class="logo" href="index.html"><img class="logo-imagem" src="assets/imagens/logo-vihva-fiel.svg" alt="Vihva" width="146" height="46" decoding="async"></a>
+    <div class="nav-operacao">
+      <button class="btn btn-ghost btn-small menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <div class="links" id="menu">
+        <a href="painel.html" aria-current="page">Painel</a>
+        <a href="pacientes.html">Pacientes</a>
+        <a href="atendimentos.html">Histórico</a>
+      </div>
+    </div>
+  </nav>
+  <main id="conteudo" tabindex="-1">
+    <div class="page">
+      <p id="mensagem" class="alert" role="status" tabindex="-1" hidden></p>
+      <noscript>Ative o JavaScript para usar o Vihva.</noscript>
+      <div class="painel-layout">
+        <div class="page-head cabecalho-listagem">
+          <h1 id="titulo-pagina">Painel de atendimentos</h1>
+          <p class="descricao-pagina">Consulte atendimentos abertos com triagens ou consultas pendentes.</p>
+          <div class="actions">
+            <a class="btn btn-registrar-atendimento" href="novo-atendimento.html"><span class="icone-registrar-atendimento" aria-hidden="true">+</span> Registrar atendimento</a>
+          </div>
+        </div>
+        <aside class="card resumo-painel" aria-labelledby="titulo-resumo">
+          <h2 id="titulo-resumo">Resumo da fila</h2>
+          <dl class="indicadores-painel">
+            <div>
+              <dt>Atendimentos ativos</dt>
+              <dd id="total-ativos">0</dd>
+            </div>
+            <div>
+              <dt>Triagens pendentes</dt>
+              <dd id="total-triagem">0</dd>
+            </div>
+            <div>
+              <dt>Consultas pendentes</dt>
+              <dd id="total-consulta">0</dd>
+            </div>
+            <div>
+              <dt>Atendimentos finalizados</dt>
+              <dd id="total-finalizados">0</dd>
+            </div>
+          </dl>
+        </aside>
+        <section class="card fila-painel" aria-label="Atendimentos ativos">
+          <div class="filtros-fila" id="filtros">
+            <div class="field">
+              <label for="busca">Pesquisar paciente ou número do atendimento</label>
+              <input id="busca" name="busca" type="search">
+            </div>
+            <div class="field">
+              <label for="status">Status</label>
+              <select id="status" name="status">
+                <option value="">Todos os ativos</option>
+                <option value="TRIAGEM_PENDENTE">Triagem pendente</option>
+                <option value="CONSULTA_PENDENTE">Consulta pendente</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="classificacao">Classificação</label>
+              <select id="classificacao" name="classificacao">
+                <option value="">Todas</option>
+                <option value="VERMELHO">Vermelho</option>
+                <option value="LARANJA">Laranja</option>
+                <option value="AMARELO">Amarelo</option>
+                <option value="VERDE">Verde</option>
+                <option value="AZUL">Azul</option>
+                <option value="SEM">Sem triagem</option>
+              </select>
+            </div>
+          </div>
+          <div id="lista">
+            <div class="card card-table listagem-responsiva tabela-atendimentos">
+              <table role="table">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th scope="col" role="columnheader">Nº</th>
+                    <th scope="col" role="columnheader">Paciente</th>
+                    <th scope="col" role="columnheader">Chegada</th>
+                    <th scope="col" role="columnheader">Triagem</th>
+                    <th scope="col" role="columnheader">Status</th>
+                    <th scope="col" role="columnheader">Atendimento</th>
+                  </tr>
+                </thead>
+                <tbody role="rowgroup">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="footer"><span>Juntos pela vida <b aria-hidden="true">♥</b></span></footer>
+</body>
+</html>
